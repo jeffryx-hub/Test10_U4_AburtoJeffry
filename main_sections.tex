@@ -5,7 +5,7 @@ Se evaluó si aumentar la tasa de aprendizaje mejora la predicción de la flecha
 Siguiendo a \citet{curso}, se estudió cómo cambia la predicción de la flecha al cuadruplicar la tasa de aprendizaje. Se esperaba una convergencia más rápida, con riesgo de oscilaciones y sin garantía de mejorar en vigas nuevas.
 \section{Desarrollo}
 \subsection{Diseño experimental}
-Las 20 vigas tienen cinco cargas cada una, sin faltantes ni duplicados. Se permutaron los identificadores con semilla 2026 y se verificaron grupos disjuntos. Se usaron 14 vigas para entrenar, tres para validar (V029, V031 y V045) y tres para prueba (V030, V033 y V036). Así se evaluaron varias geometrías con el 70\,% de los casos para el ajuste.
+Cada viga aporta cinco cargas, sin faltantes ni duplicados. Se permutaron las 20 vigas con semilla 2026 y se verificaron grupos disjuntos. Se entrenó con 14 vigas (70\,\% de los casos), se validó con V029, V031 y V045 y se reservaron V030, V033 y V036 para prueba. Así se evaluaron varias geometrías nuevas en cada etapa.
 
 Las medias y desviaciones de $L,b,h,E,P$ y la flecha se estimaron solo en entrenamiento \citep{sk}. Las capas ocultas modelan interacciones. Se copiaron los pesos iniciales y se mantuvo el orden del CSV en PyTorch 2.16.0 para CPU \citep{torch}. El Cuadro~\ref{dis} resume el protocolo.
 \begin{table}[!ht]
@@ -22,7 +22,7 @@ Selección de pesos & Mínimo MSE de validación & Mínimo MSE de validación\\\
 \end{table}
 
 \subsection{Convergencia y selección}
-En la época 100, la MSE de validación ya era menor en B (52,53 frente a 71,99, Fig.~\ref{curvas}). Se recuperaron los mínimos de la época 500 y se eligió B antes de la prueba (46,60 frente a 52,22).
+La tasa mayor amplía el paso inicial de Adam y puede acelerar el descenso. En la época 100, la MSE de validación de B era 52,53 frente a 71,99 de A (Fig.~\ref{curvas}). Ambas alcanzaron su mínimo en la época 500. Se eligió B antes de la prueba por su menor MSE (46,60 frente a 52,22).
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=.81\linewidth]{curvas.pdf}
