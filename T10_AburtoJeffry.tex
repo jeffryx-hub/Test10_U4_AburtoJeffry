@@ -1,0 +1,34 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[spanish]{babel}
+\usepackage{csquotes}
+\usepackage{amsmath,amsfonts,amssymb,mathtools,bm}
+% Bibliografía autor-año del borrador, con el motor BibTeX para esta entrega.
+\usepackage[backend=bibtex,style=authoryear,natbib=true,doi=false,isbn=false,url=false,
+sorting=nyt,giveninits=true,uniquename=false,maxbibnames=15,maxcitenames=2,dashed=false]{biblatex}
+\addbibresource{referencias.bib}
+\usepackage{graphicx,siunitx,booktabs}
+\sisetup{output-decimal-marker={,}}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage[right=2cm,left=2.5cm,top=2.5cm,bottom=2cm,headsep=1cm,footskip=1.5cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={Jeffry Aburto Monja},pdftitle={Test 10. Experimento controlado en PyTorch},pdfsubject={Herramientas Computacionales para Ingeniería II}}
+\title{\vspace{-1.6cm}Test 10 --- Experimento controlado en PyTorch}
+\author{Jeffry Aburto Monja\\
+{\footnotesize Departamento de Ingeniería en Obras Civiles, Universidad de Santiago de Chile}\\
+{\footnotesize Ingeniería Civil en Obras Civiles, Herramientas Computacionales para Ingeniería II}\\
+{\footnotesize Profesor Carlos Felipe Guzmán \quad Unidad 4, Test 3 individual}}
+\date{\vspace{-0.7em}\normalsize 17 de diciembre de 2026}
+\setlength{\intextsep}{6pt}
+\setlength{\bibitemsep}{1pt}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{-9pt}{4pt}{\normalfont\Large\bfseries}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-7pt}{3pt}{\normalfont\large\bfseries}}
+\makeatother
+\newcommand{\revision}{\texttt{$Format:%H$}}
+\begin{document}
+\maketitle
+\vspace{-2em}
+\input{main_sections}
+\renewcommand*{\bibfont}{\footnotesize}
+\printbibliography
+\end{document}

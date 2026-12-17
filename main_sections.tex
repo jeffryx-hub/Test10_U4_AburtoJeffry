@@ -1,0 +1,72 @@
+\begin{abstract}
+Se evaluó si aumentar la tasa de aprendizaje mejora la predicción de la flecha en voladizos nuevos. Se compararon dos redes con 100 casos sintéticos de origen analítico con cortante. La tasa 0,004 redujo antes la pérdida y ganó en validación. En prueba, Euler--Bernoulli logró un error absoluto medio de \SI{0.0228}{\milli\metre} frente a \SI{0.3813}{\milli\metre} de la red seleccionada.
+\end{abstract}
+\section{Introducción}
+Siguiendo a \citet{curso}, se estudió cómo cambia la predicción de la flecha al cuadruplicar la tasa de aprendizaje. Se esperaba una convergencia más rápida, con riesgo de oscilaciones y sin garantía de mejorar en vigas nuevas.
+\section{Desarrollo}
+\subsection{Diseño experimental}
+Las 20 vigas tienen cinco cargas cada una, sin faltantes ni duplicados. Se permutaron los identificadores con semilla 2026 y se verificaron grupos disjuntos. Se usaron 14 vigas para entrenar, tres para validar (V029, V031 y V045) y tres para prueba (V030, V033 y V036). Así se evaluaron varias geometrías con el 70\,% de los casos para el ajuste.
+
+Las medias y desviaciones de $L,b,h,E,P$ y la flecha se estimaron solo en entrenamiento \citep{sk}. Las capas ocultas modelan interacciones. Se copiaron los pesos iniciales y se mantuvo el orden del CSV en PyTorch 2.16.0 para CPU \citep{torch}. El Cuadro~\ref{dis} resume el protocolo.
+\begin{table}[!ht]
+\centering\small
+\caption{Configuraciones entrenadas con semilla 2026 y salida lineal.}\label{dis}
+\begin{tabular}{lcc}
+\toprule
+\textit{Factor} & \textit{MLP A}&\textit{MLP B}\\\midrule
+Tasa de aprendizaje & 0,001 & 0,004\\
+Capas y activación & 5--16--16--1, ReLU & 5--16--16--1, ReLU\\
+Ajuste y presupuesto & Adam, MSE, 70 casos, 500 épocas & Adam, MSE, 70 casos, 500 épocas\\
+Selección de pesos & Mínimo MSE de validación & Mínimo MSE de validación\\\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Convergencia y selección}
+En la época 100, la MSE de validación ya era menor en B (52,53 frente a 71,99, Fig.~\ref{curvas}). Se recuperaron los mínimos de la época 500 y se eligió B antes de la prueba (46,60 frente a 52,22).
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=.81\linewidth]{curvas.pdf}
+\caption{MSE adimensional de la flecha estandarizada. Escala logarítmica solo a la izquierda.}\label{curvas}
+\end{figure}
+\newpage
+\subsection{Referencia física y resultados}
+Para un voladizo rectangular con carga puntual en el extremo libre, $I=bh^3/12$. Euler--Bernoulli (EB) predice $\hat{\delta}_{\rm mm}=1000PL^3/(3EI)$ con N, m y Pa, sin usar la etiqueta. La flecha crece linealmente con $P$ y disminuye al aumentar $E$ o $b$. Duplicar $L$ multiplica la flecha por ocho y duplicar $h$ la divide por ocho. EB omite la deformación por cortante.
+
+Se deshizo el escalado antes de calcular los errores $e_i=y_i-\hat y_i$. El Cuadro~\ref{res} presenta el error absoluto medio $\mathrm{MAE}=\sum |e_i|/n$ y la raíz del error cuadrático medio $\mathrm{RMSE}=\sqrt{\sum e_i^2/n}$, más sensible a errores grandes. Se evaluó una sola vez cada método en prueba.
+\begin{table}[!ht]
+\centering\small
+\caption{Errores de la flecha en milímetros para cada partición.}\label{res}
+\begin{tabular*}{.87\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{\textit{Entrenamiento}}&\multicolumn{2}{c}{\textit{Validación}}&\multicolumn{2}{c}{\textit{Prueba}}\\
+\textit{Método} & MAE & RMSE & MAE & RMSE & MAE & RMSE\\\midrule
+MLP A & 0,0213 & 0,0286 & 2,1843 & 3,8835 & 0,4479 & 0,7803\\
+MLP B & 0,0094 & 0,0120 & 2,0234 & 3,6687 & 0,3813 & 0,6481\\
+EB & 0,0163 & 0,0190 & 0,0380 & 0,0591 & 0,0228 & 0,0265\\\bottomrule
+\end{tabular*}
+\end{table}
+
+El bajo error de ajuste hace improbable un subajuste generalizado. La pérdida de validación termina en su mínimo. La brecha también refleja que V045 alcanza \SI{12.866}{\milli\metre}, frente a un máximo de \SI{2.522}{\milli\metre} en entrenamiento.
+\subsection{Análisis de errores y dominio de uso}
+El Cuadro~\ref{casos} recoge los dos mayores errores de B al tomar un solo caso por viga. En V033/C05, $L/h=9{,}25$ y la longitud supera el máximo de entrenamiento. Ambas redes subestiman la flecha. Los errores absolutos de A, B y EB fueron 1,984, 1,774 y 0,024 mm, respectivamente.
+\begin{table}[!ht]
+\centering\small
+\caption{Casos de prueba. El objetivo $y$ y las tres predicciones se expresan en mm.}\label{casos}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+\textit{Caso} & $L$ (m)& $b\times h$ (m)& $E$ (GPa)& $P$ (N)& $y$ & A & B & EB\\\midrule
+V033/C05 &4,816&$0,353\times0,521$&34,48&16\,936,81&4,434&2,450&2,660&4,410\\
+V036/C04 &2,711&$0,309\times0,712$&32,73&20\,383,76&0,464&0,454&0,627&0,444\\\bottomrule
+\end{tabular}
+\end{table}
+
+En V036/C04, B sobreestima dentro de los rangos de ajuste. Los errores respectivos fueron 0,010, 0,163 y 0,020 mm. Con menor esbeltez ($L/h=3{,}81$), el error relativo de EB sube de 0,53\,\% a 4,36\,\%. Es compatible con un mayor aporte relativo del cortante, sin aislar su efecto.
+
+Al separar por la mediana de entrenamiento (3,571 m), el MAE de B fue 0,110 mm en cortas ($n=5$) y 0,517 en largas ($n=10$). Para cargas bajo el primer cuartil y sobre el tercero fue 0,152 ($n=2$) y 0,454 mm ($n=8$).
+
+Se entrenó con $L$ de 2,307 a 4,732 m, $b$ de 0,244 a 0,460 m, $h$ de 0,475 a 0,760 m, $E$ de 27,31 a 36,91 GPa y $P$ de 3,239 a 23,737 kN. Interpolar no garantiza precisión. No se asegura extrapolación a otras geometrías, materiales, cargas o apoyos.
+\section{Conclusiones y perspectivas}
+Selecciono B entre las redes porque reduce antes la pérdida y obtiene el menor RMSE de validación (3,6687 mm). Para estimar la flecha en estos voladizos prefiero Euler--Bernoulli. Su MAE en prueba fue 0,0228 mm frente a 0,3813 mm de B, y su ecuación incorpora la dependencia cúbica de la geometría. El bajo error de entrenamiento de B sugiere riesgo de sobreajuste, aunque la validación contiene geometrías fuera de rango. Con una semilla y tres vigas de prueba, la ventaja de B sobre A podría cambiar en otra partición.
+
+\smallskip\noindent\small\textbf{Reproducción.} Semilla 2026. Commit \revision.\\
+\textbf{Uso de IA.} ChatGPT asistió en programación, ejecución, análisis y redacción. La verificación numérica se basó en la ejecución repetida del código y el recálculo independiente de los errores.
